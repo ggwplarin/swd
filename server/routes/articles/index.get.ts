@@ -39,7 +39,7 @@ export default defineEventHandler((event) => {
 
   const content = `
     <h1>Новости</h1>
-    ${user ? '<div style="margin-bottom:10px"><a href="/articles/new">Создать новость</a></div>' : ''}
+    ${user?.role === 'moderator' ? '<div style="margin-bottom:10px"><a href="/articles/new">Создать новость</a></div>' : ''}
     <div class="grid">${cards || '<p>Нет новостей</p>'}</div>
     <div class="pagination">${pageLinks}</div>
   `

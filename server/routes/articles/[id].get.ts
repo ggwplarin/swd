@@ -52,7 +52,7 @@ export default defineEventHandler((event) => {
     })
   }
 
-  const content = articlePage(article, csrf, Boolean(user))
+  const content = articlePage(article, csrf, user?.role === 'moderator')
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')
   return layout(article.title, content, { user, flash, csrf })
 })

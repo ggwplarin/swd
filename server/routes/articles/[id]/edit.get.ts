@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { layout } from '../../../utils/html'
-import { requireAuth } from '../../../utils/auth'
+import { requireRole } from '../../../utils/auth'
 import { getFlash } from '../../../utils/flash'
 import { issueCsrf } from '../../../utils/csrf'
 import { escapeHtml } from '../../../utils/html'
@@ -45,7 +45,7 @@ function articleForm(values: ReturnType<typeof getArticle>, csrf: string) {
 export default defineEventHandler((event) => {
   const id = Number(getRouterParam(event, 'id'))
   const flash = getFlash(event)
-  const user = requireAuth(event)
+  const user = requireRole(event, 'moderator')
   const csrf = issueCsrf(event)
 
   if (!Number.isInteger(id) || id <= 0) {

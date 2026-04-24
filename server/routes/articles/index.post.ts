@@ -9,10 +9,10 @@ import { checkCsrf } from '../../utils/csrf'
 import { createArticle } from '../../utils/articles.repo'
 import { validateArticle } from '../../utils/validation'
 import { setFlash } from '../../utils/flash'
-import { requireAuth } from '../../utils/auth'
+import { requireRole } from '../../utils/auth'
 
 export default defineEventHandler(async (event) => {
-  requireAuth(event)
+  requireRole(event, 'moderator')
   const body = (await readBody(event)) as Record<string, string>
 
   if (!checkCsrf(event, body._csrf)) {

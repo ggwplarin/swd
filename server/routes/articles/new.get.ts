@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { layout } from '../../utils/html'
-import { getContextUser, requireAuth } from '../../utils/auth'
+import { getContextUser, requireRole } from '../../utils/auth'
 import { getFlash } from '../../utils/flash'
 import { issueCsrf } from '../../utils/csrf'
 import { escapeHtml } from '../../utils/html'
@@ -51,7 +51,7 @@ function articleForm(values = blank, errors: Record<string, string> = {}, csrf: 
 }
 
 export default defineEventHandler((event) => {
-  const user = requireAuth(event)
+  const user = requireRole(event, 'moderator')
   const flash = getFlash(event)
   const csrf = issueCsrf(event)
 

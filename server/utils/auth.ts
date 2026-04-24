@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt'
-import { createError, getCookie, setCookie } from 'h3'
+import { createError, setCookie } from 'h3'
 import { randomUUID } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { getDb } from './db'
@@ -13,22 +13,6 @@ export type AuthUser = {
 
 export function getContextUser(event: H3Event): AuthUser | null {
   return (event.context?.user as AuthUser | undefined) ?? null
-}
-
-export function issueFlashSessionCookie(event: H3Event, value: string) {
-  setCookie(event, 'app_user', value, {
-    path: '/',
-    sameSite: 'lax',
-    httpOnly: false,
-    maxAge: 60 * 60 * 24 * 7,
-  })
-}
-
-export function clearSessionCookie(event: H3Event) {
-  setCookie(event, 'sid', '', {
-    path: '/',
-    maxAge: 0,
-  })
 }
 
 export async function hashPassword(password: string) {
@@ -62,14 +46,26 @@ export function createSession(userId: number, csrfToken: string) {
 
 export function getUserByEmail(email: string) {
   const db = getDb()
-  return db.prepare('SELECT * FROM users WHERE email = ?').get(email)
+  return db
+    .prepare(
+      `SELECT u.id, u.name, u.email, u.password_hash, r.name as role
+       FROM users u
+       LEFT JOIN roles r ON r.id = u.role_id
+       WHERE u.email = ?`,
+    )
+    .get(email)
 }
 
 export function createUser(input: { name: string; email: string; password_hash: string }) {
   const db = getDb()
+  const defaultRole = db
+    .prepare('SELECT id FROM roles WHERE name = ? LIMIT 1')
+    .get('reader') as { id: number } | undefined
+
   const info = db
-    .prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
-    .run(input.name, input.email, input.password_hash)
+    .prepare('INSERT INTO users (name, email, password_hash, role_id) VALUES (?, ?, ?, ?)')
+    .run(input.name, input.email, input.password_hash, defaultRole?.id ?? null)
+
   return Number(info.lastInsertRowid)
 }
 
@@ -77,9 +73,10 @@ export function getSessionBySid(sid: string) {
   const db = getDb()
   const session = db
     .prepare(
-      `SELECT s.id as sid, s.user_id, s.csrf_token, s.expires_at, u.id as user_id2, u.name, u.email
+      `SELECT s.id as sid, s.user_id, s.csrf_token, s.expires_at, u.id as user_id2, u.name, u.email, r.name as role
        FROM sessions s
        JOIN users u ON u.id = s.user_id
+       LEFT JOIN roles r ON r.id = u.role_id
        WHERE s.id = ?
        LIMIT 1`,
     )
@@ -101,6 +98,7 @@ export function getSessionBySid(sid: string) {
       id: (session as { user_id2: number }).user_id2,
       name: session.name as string,
       email: session.email as string,
+      role: (session as { role: string | null }).role,
     },
   }
 }
@@ -108,19 +106,6 @@ export function getSessionBySid(sid: string) {
 export function destroySession(sid: string) {
   const db = getDb()
   db.prepare('DELETE FROM sessions WHERE id = ?').run(sid)
-}
-
-export function sessionCookieName() {
-  return 'sid'
-}
-
-export function attachUserCookie(event: H3Event, sid: string) {
-  setCookie(event, 'sid', sid, {
-    path: '/',
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 60 * 24 * 7,
-  })
 }
 
 export function clearCookie(event: H3Event, name: string) {
@@ -141,6 +126,15 @@ export function requireAuth(event: H3Event) {
         Location: '/login',
       },
     })
+  }
+
+  return user
+}
+
+export function requireRole(event: H3Event, role: string) {
+  const user = requireAuth(event)
+  if (!user.role || user.role !== role) {
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
 
   return user

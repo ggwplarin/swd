@@ -10,11 +10,11 @@ import { checkCsrf } from '../../../utils/csrf'
 import { validateArticle } from '../../../utils/validation'
 import { updateArticle, getArticle } from '../../../utils/articles.repo'
 import { setFlash } from '../../../utils/flash'
-import { requireAuth } from '../../../utils/auth'
+import { requireRole } from '../../../utils/auth'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
-  requireAuth(event)
+  requireRole(event, 'moderator')
   const body = (await readBody(event)) as Record<string, string>
 
   if (!Number.isInteger(id) || id <= 0) {
