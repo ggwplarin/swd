@@ -31,17 +31,23 @@ export default defineEventHandler((event) => {
     )
     .join('')
 
-  const pageLinks = Array.from({ length: totalPages }, (_, i) => {
-    const n = i + 1
-    const cls = n === page ? 'active' : ''
-    return `<a class="${cls}" href="/articles?page=${n}">${n}</a>`
-  }).join('')
+  const pageLinks = totalPages > 1
+    ? Array.from({ length: totalPages }, (_, i) => {
+      const n = i + 1
+      const cls = n === page ? 'active' : ''
+      return `<a class="${cls}" href="/articles?page=${n}">${n}</a>`
+    }).join('')
+    : ''
 
   const content = `
     <h1>Новости</h1>
-    ${user?.role === 'moderator' ? '<div style="margin-bottom:10px"><a href="/articles/new">Создать новость</a></div>' : ''}
+    ${
+      user?.role === 'moderator'
+        ? '<div style="margin-bottom:10px"><a href="/articles/new">Создать новость</a></div>'
+        : ''
+    }
     <div class="grid">${cards || '<p>Нет новостей</p>'}</div>
-    <div class="pagination">${pageLinks}</div>
+    ${pageLinks ? `<div class="pagination">${pageLinks}</div>` : ''}
   `
 
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')

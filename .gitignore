@@ -7,6 +7,7 @@
 dist
 plans
 labs
+report
 
 # Node dependencies
 node_modules
