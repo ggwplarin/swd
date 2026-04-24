@@ -7,10 +7,19 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "worker": "tsx scripts/worker.ts",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^12.9.0",
+    "nodemailer": "^8.0.6",
     "nuxt": "^4.4.2",
+    "tsx": "^4.21.0",
     "vue": "^3.5.32",
     "vue-router": "^5.0.4"
   }
