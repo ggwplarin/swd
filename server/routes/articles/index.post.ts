@@ -10,7 +10,7 @@ import { createArticle, getArticle } from '../../utils/articles.repo'
 import { validateArticle } from '../../utils/validation'
 import { setFlash } from '../../utils/flash'
 import { requireRole } from '../../utils/auth'
-import { sendArticleCreatedEmail } from '../../utils/mail'
+import { dispatch } from '../../utils/queue'
 
 export default defineEventHandler(async (event) => {
   requireRole(event, 'moderator')
@@ -37,11 +37,7 @@ export default defineEventHandler(async (event) => {
 
   const article = getArticle(id)
   if (article) {
-    try {
-      await sendArticleCreatedEmail(article)
-    } catch (error) {
-      console.error('mail failed', error)
-    }
+    dispatch('send_article_created', { articleId: id })
   }
 
   setFlash(event, `Статья ${id} создана`)
