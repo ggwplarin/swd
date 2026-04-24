@@ -1,0 +1,44 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f8f8f8;
+}
+
+header {
+  background: #222;
+  padding: 12px 20px;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  margin-right: 14px;
+}
+
+nav a.active {
+  text-decoration: underline;
+}
+
+main {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 16px;
+  background: #fff;
+  border-radius: 8px;
+  min-height: 60vh;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+footer {
+  margin-top: 20px;
+  text-align: center;
+  padding: 16px;
+  background: #222;
+  color: #fff;
+}
