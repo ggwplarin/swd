@@ -12,6 +12,10 @@ export type ArticleInput = {
   full_image?: string
 }
 
+export type CommentInput = {
+  body?: string
+}
+
 export type ValidationErrors = Record<string, string>
 
 export function validateRegister(input: RegisterInput): ValidationErrors {
@@ -52,6 +56,18 @@ export function validateArticle(input: ArticleInput): ValidationErrors {
 
   if (!input.full_image || input.full_image.trim().length < 3) {
     errors.full_image = 'Поле обязательно'
+  }
+
+  return errors
+}
+
+export function validateComment(input: CommentInput): ValidationErrors {
+  const errors: ValidationErrors = {}
+
+  if (!input.body || input.body.trim().length < 2) {
+    errors.body = 'Минимум 2 символа'
+  } else if (input.body.length > 2000) {
+    errors.body = 'Максимум 2000 символов'
   }
 
   return errors

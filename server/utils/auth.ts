@@ -11,6 +11,8 @@ export type AuthUser = {
   role?: string | null
 }
 
+type Ability = 'comments.create' | 'comments.moderate'
+
 export function getContextUser(event: H3Event): AuthUser | null {
   return (event.context?.user as AuthUser | undefined) ?? null
 }
@@ -138,4 +140,22 @@ export function requireRole(event: H3Event, role: string) {
   }
 
   return user
+}
+
+export function authorize(event: H3Event, ability: Ability) {
+  const user = getContextUser(event)
+
+  if (ability === 'comments.create') {
+    return requireAuth(event)
+  }
+
+  if (ability === 'comments.moderate') {
+    return requireRole(event, 'moderator')
+  }
+
+  return requireAuth(event)
+}
+
+export function isModerator(user: AuthUser | null) {
+  return Boolean(user?.role === 'moderator')
 }

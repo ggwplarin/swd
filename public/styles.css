@@ -139,6 +139,16 @@ td {
   border: 1px solid #ddd;
 }
 
+.badge {
+  display: inline-block;
+  background: #ff4d4f;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
 .pagination .active {
   font-weight: 700;
   background: #111;

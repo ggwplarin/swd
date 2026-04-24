@@ -8,6 +8,7 @@ type LayoutContext = {
   user?: LayoutUser | null
   flash?: string | null
   csrf?: string | null
+  pendingCount?: number
 }
 
 const escapeHtml = (value: string) =>
@@ -18,15 +19,20 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
-function menuLinks() {
-  return [
+function menuLinks(user?: LayoutUser | null, pendingCount?: number) {
+  const links = [
     { href: '/', label: 'Главная' },
     { href: '/about', label: 'О нас' },
     { href: '/contacts', label: 'Контакты' },
     { href: '/articles', label: 'Новости' },
   ]
-    .map((link) => `<a href="${link.href}">${link.label}</a>`)
-    .join('\n')
+
+  if (user?.role === 'moderator') {
+    const badge = Number(pendingCount) > 0 ? ` <span class="badge">${pendingCount}</span>` : ''
+    links.push({ href: '/moderation/comments', label: `Модерация${badge}` })
+  }
+
+  return links.map((link) => `<a href="${link.href}">${link.label}</a>`).join('\n')
 }
 
 function userBlock(user: LayoutUser | null | undefined, csrf?: string | null) {
@@ -64,7 +70,7 @@ export function layout(title: string, content: string, ctx: LayoutContext = {}) 
   <body>
     <header>
       <nav>
-        ${menuLinks()}
+        ${menuLinks(ctx.user, ctx.pendingCount)}
       </nav>
       <div class="auth-block">${userBlock(ctx.user, ctx.csrf)}</div>
     </header>
