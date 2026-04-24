@@ -15,6 +15,9 @@ node_modules
 logs
 *.log
 
+# Local DB
+/db/app.db
+
 # Misc
 .DS_Store
 .fleet
