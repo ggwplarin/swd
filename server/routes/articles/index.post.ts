@@ -6,10 +6,11 @@ import {
   setResponseStatus,
 } from 'h3'
 import { checkCsrf } from '../../utils/csrf'
-import { createArticle } from '../../utils/articles.repo'
+import { createArticle, getArticle } from '../../utils/articles.repo'
 import { validateArticle } from '../../utils/validation'
 import { setFlash } from '../../utils/flash'
 import { requireRole } from '../../utils/auth'
+import { sendArticleCreatedEmail } from '../../utils/mail'
 
 export default defineEventHandler(async (event) => {
   requireRole(event, 'moderator')
@@ -33,6 +34,15 @@ export default defineEventHandler(async (event) => {
     preview_image: body.preview_image ?? '',
     full_image: body.full_image ?? '',
   })
+
+  const article = getArticle(id)
+  if (article) {
+    try {
+      await sendArticleCreatedEmail(article)
+    } catch (error) {
+      console.error('mail failed', error)
+    }
+  }
 
   setFlash(event, `Статья ${id} создана`)
   return sendRedirect(event, `/articles/${id}`)
