@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { layout } from '../../utils/html'
-import { getContextUser } from '../../utils/auth'
+import { getContextUser, requireAuth } from '../../utils/auth'
 import { getFlash } from '../../utils/flash'
 import { issueCsrf } from '../../utils/csrf'
 import { escapeHtml } from '../../utils/html'
@@ -51,11 +51,11 @@ function articleForm(values = blank, errors: Record<string, string> = {}, csrf: 
 }
 
 export default defineEventHandler((event) => {
+  const user = requireAuth(event)
   const flash = getFlash(event)
-  const user = getContextUser(event)
   const csrf = issueCsrf(event)
 
   const content = articleForm(blank, {}, csrf)
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')
-  return layout('Новая новость', content, { user, flash })
+  return layout('Новая новость', content, { user, flash, csrf })
 })

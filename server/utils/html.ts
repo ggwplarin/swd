@@ -7,6 +7,7 @@ export type LayoutUser = {
 type LayoutContext = {
   user?: LayoutUser | null
   flash?: string | null
+  csrf?: string | null
 }
 
 const escapeHtml = (value: string) =>
@@ -28,16 +29,18 @@ function menuLinks() {
     .join('\n')
 }
 
-function userBlock(user?: LayoutUser | null) {
+function userBlock(user: LayoutUser | null | undefined, csrf?: string | null) {
   if (!user) {
     return `<a href="/signin">Регистрация</a> | <a href="/login">Вход</a>`
   }
 
   const rolePill = user.role ? `<span class="role-pill">${escapeHtml(user.role)}</span>` : ''
+  const csrfInput = csrf ? `<input type="hidden" name="_csrf" value="${csrf}" />` : ''
 
   return `
     <span>Привет, ${escapeHtml(user.name)} ${rolePill}</span>
     <form method="POST" action="/logout" class="inline-form">
+      ${csrfInput}
       <button type="submit">Выход</button>
     </form>
   `
@@ -63,7 +66,7 @@ export function layout(title: string, content: string, ctx: LayoutContext = {}) 
       <nav>
         ${menuLinks()}
       </nav>
-      <div class="auth-block">${userBlock(ctx.user)}</div>
+      <div class="auth-block">${userBlock(ctx.user, ctx.csrf)}</div>
     </header>
     <main>
       ${flashBlock(ctx.flash)}

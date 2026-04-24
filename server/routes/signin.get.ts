@@ -27,5 +27,5 @@ export default defineEventHandler((event) => {
   `
 
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')
-  return layout('Регистрация', content, { user, flash })
+  return layout('Регистрация', content, { user, flash, csrf })
 })

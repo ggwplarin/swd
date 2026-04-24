@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { layout } from '../../../utils/html'
-import { getContextUser } from '../../../utils/auth'
+import { requireAuth } from '../../../utils/auth'
 import { getFlash } from '../../../utils/flash'
 import { issueCsrf } from '../../../utils/csrf'
 import { escapeHtml } from '../../../utils/html'
@@ -45,19 +45,27 @@ function articleForm(values: ReturnType<typeof getArticle>, csrf: string) {
 export default defineEventHandler((event) => {
   const id = Number(getRouterParam(event, 'id'))
   const flash = getFlash(event)
-  const user = getContextUser(event)
+  const user = requireAuth(event)
+  const csrf = issueCsrf(event)
 
   if (!Number.isInteger(id) || id <= 0) {
-    return layout('Не найдено', '<h1>404</h1><p>Статья не найдена</p>', { user, flash })
+    return layout('Не найдено', '<h1>404</h1><p>Статья не найдена</p>', {
+      user,
+      flash,
+      csrf,
+    })
   }
 
   const article = getArticle(id)
   if (!article) {
-    return layout('Не найдено', '<h1>404</h1><p>Статья не найдена</p>', { user, flash })
+    return layout('Не найдено', '<h1>404</h1><p>Статья не найдена</p>', {
+      user,
+      flash,
+      csrf,
+    })
   }
 
-  const csrf = issueCsrf(event)
   const content = articleForm(article, csrf)
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')
-  return layout('Редактировать', content, { user, flash })
+  return layout('Редактировать', content, { user, flash, csrf })
 })

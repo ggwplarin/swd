@@ -8,9 +8,11 @@ import {
 import { checkCsrf } from '../../../utils/csrf'
 import { deleteArticle, getArticle } from '../../../utils/articles.repo'
 import { setFlash } from '../../../utils/flash'
+import { requireAuth } from '../../../utils/auth'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
+  requireAuth(event)
   const body = (await readBody(event)) as Record<string, string>
 
   if (!Number.isInteger(id) || id <= 0) {

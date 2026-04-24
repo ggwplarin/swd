@@ -3,10 +3,12 @@ import { layout } from '../utils/html'
 import { getFlash } from '../utils/flash'
 import { getContextUser } from '../utils/auth'
 import { getArticles } from '../utils/articles-json'
+import { issueCsrf } from '../utils/csrf'
 
 export default defineEventHandler(async (event) => {
   const flash = getFlash(event)
   const user = getContextUser(event)
+  const csrf = issueCsrf(event)
   const articles = await getArticles()
 
   const cards = articles
@@ -30,5 +32,5 @@ export default defineEventHandler(async (event) => {
   `
 
   event.node.res.setHeader('content-type', 'text/html; charset=utf-8')
-  return layout('Главная', content, { user, flash })
+  return layout('Главная', content, { user, flash, csrf })
 })
