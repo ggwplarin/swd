@@ -53,7 +53,7 @@ export function getUserByEmail(email: string) {
       `SELECT u.id, u.name, u.email, u.password_hash, r.name as role
        FROM users u
        LEFT JOIN roles r ON r.id = u.role_id
-       WHERE u.email = ?`,
+       WHERE trim(lower(u.email)) = trim(lower(?))`,
     )
     .get(email)
 }
@@ -69,6 +69,11 @@ export function createUser(input: { name: string; email: string; password_hash: 
     .run(input.name, input.email, input.password_hash, defaultRole?.id ?? null)
 
   return Number(info.lastInsertRowid)
+}
+
+export function updatePasswordHash(userId: number, passwordHash: string) {
+  const db = getDb()
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId)
 }
 
 export function getSessionBySid(sid: string) {

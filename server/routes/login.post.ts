@@ -7,7 +7,14 @@ import {
   setCookie,
 } from 'h3'
 import { checkCsrf } from '../utils/csrf'
-import { createSession, getUserByEmail, rotateCsrf, verifyPassword } from '../utils/auth'
+import {
+  createSession,
+  getUserByEmail,
+  hashPassword,
+  rotateCsrf,
+  updatePasswordHash,
+  verifyPassword,
+} from '../utils/auth'
 import { setFlash } from '../utils/flash'
 
 export default defineEventHandler(async (event) => {
@@ -34,7 +41,26 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, '/login')
   }
 
-  const ok = await verifyPassword(password, user.password_hash)
+  let ok = await verifyPassword(password, user.password_hash)
+
+  if (
+    !ok &&
+    typeof user.password_hash === 'string' &&
+    user.password_hash.length > 0 &&
+    user.password_hash !== password &&
+    !user.password_hash.startsWith('$2')
+  ) {
+    setResponseStatus(event, 422)
+    setFlash(event, 'Неверный логин или пароль')
+    return sendRedirect(event, '/login')
+  }
+
+  if (!ok && typeof user.password_hash === 'string' && user.password_hash === password) {
+    const newHash = await hashPassword(password)
+    updatePasswordHash((user as { id: number }).id, newHash)
+    ok = true
+  }
+
   if (!ok) {
     setResponseStatus(event, 422)
     setFlash(event, 'Неверный логин или пароль')
