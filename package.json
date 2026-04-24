@@ -1,18 +1,17 @@
 {
   "name": "swd",
-  "module": "index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bunx nitro dev",
-    "build": "bunx nitro build",
-    "start": "bun run ./.output/server/index.mjs"
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
   },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "nitropack": "^2.13.3"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+  "dependencies": {
+    "nuxt": "^4.4.2",
+    "vue": "^3.5.32",
+    "vue-router": "^5.0.4"
   }
 }
