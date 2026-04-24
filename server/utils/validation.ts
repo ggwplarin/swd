@@ -4,6 +4,14 @@ export type RegisterInput = {
   password?: string
 }
 
+export type ArticleInput = {
+  title?: string
+  short_desc?: string
+  content?: string
+  preview_image?: string
+  full_image?: string
+}
+
 export type ValidationErrors = Record<string, string>
 
 export function validateRegister(input: RegisterInput): ValidationErrors {
@@ -22,6 +30,28 @@ export function validateRegister(input: RegisterInput): ValidationErrors {
 
   if (!password || password.length < 6) {
     errors.password = 'Пароль минимум 6 символов'
+  }
+
+  return errors
+}
+
+export function validateArticle(input: ArticleInput): ValidationErrors {
+  const errors: ValidationErrors = {}
+
+  if (!input.title || input.title.trim().length < 3) {
+    errors.title = 'Минимум 3 символа'
+  }
+
+  if (!input.content || input.content.trim().length < 10) {
+    errors.content = 'Минимум 10 символов'
+  }
+
+  if (!input.preview_image || input.preview_image.trim().length < 3) {
+    errors.preview_image = 'Поле обязательно'
+  }
+
+  if (!input.full_image || input.full_image.trim().length < 3) {
+    errors.full_image = 'Поле обязательно'
   }
 
   return errors

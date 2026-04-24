@@ -11,13 +11,22 @@ export type Article = {
   updated_at: string
 }
 
-export function listArticles() {
+export function listArticles(limit?: number, offset?: number) {
   const db = getDb()
-  return db
-    .prepare(
-      'SELECT id, title, short_desc, content, preview_image, full_image, created_at, updated_at FROM articles ORDER BY id DESC',
-    )
-    .all() as Article[]
+  const sql =
+    'SELECT id, title, short_desc, content, preview_image, full_image, created_at, updated_at FROM articles ORDER BY id DESC'
+  if (typeof limit === 'number' && typeof offset === 'number') {
+    return db
+      .prepare(`${sql} LIMIT ? OFFSET ?`)
+      .all(limit, offset) as Article[]
+  }
+
+  return db.prepare(`${sql}`).all() as Article[]
+}
+
+export function countArticles() {
+  const db = getDb()
+  return db.prepare('SELECT COUNT(*) AS c FROM articles').get() as { c: number }
 }
 
 export function getArticle(id: number): Article | null {
